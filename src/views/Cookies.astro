@@ -1,0 +1,49 @@
+---
+import Analytics from '../components/Analytics.astro';
+import Layout from '../layouts/Layout.astro';
+import { analyticsMode, sitePolicy } from '../analytics-config';
+import { href, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const ru = lang === 'ru';
+const title = ru ? 'Политика cookies' : 'Cookie policy';
+const description = ru ? 'Как сайт хранит настройки cookies.' : 'How this site stores cookie preferences.';
+const policy = sitePolicy('cookies', lang);
+---
+<Layout lang={lang} path="/cookies/" title={title} description={description} noindex={analyticsMode === 'mock'}>
+  <article class="section"><div class="container">
+    <div class="section-title"><h1>{title}</h1></div>
+    <Analytics lang={lang} inline />
+    {policy ? <div set:html={policy} /> : <p>{ru ? 'Тестовый режим. Запросы в Яндекс Метрику отключены.' : 'Test mode. Yandex Metrica requests are disabled.'}</p>}
+    <a href={href(lang, '/privacy/')}>{ru ? 'Политика конфиденциальности' : 'Privacy policy'}</a>
+  </div></article>
+</Layout>
+
+<style>
+  :global(.policy-table) {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-block: 1rem 2rem;
+  }
+
+  :global(.policy-table table) {
+    width: 100%;
+    min-width: 46rem;
+    border-collapse: collapse;
+  }
+
+  :global(.policy-table caption) {
+    text-align: left;
+    margin-bottom: 0.75rem;
+  }
+
+  :global(.policy-table :is(th, td)) {
+    padding: 0.75rem;
+    border: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  :global(.policy-table thead) {
+    background: var(--surface);
+  }
+</style>

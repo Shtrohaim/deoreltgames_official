@@ -3,11 +3,13 @@ import Layout from '../layouts/Layout.astro';
 import Embers from '../components/Embers.astro';
 import YouTube from '../components/YouTube.astro';
 import StoreButtons from '../components/StoreButtons.astro';
-import Icon from '../components/Icon.astro';
+import EventCard from '../components/EventCard.astro';
+import EmailLink from '../components/EmailLink.astro';
+import { copy, gameName } from '../editorial';
 import ScreenshotSlider from '../components/ScreenshotSlider.astro';
 import { t, href, asset, type Lang } from '../i18n';
 import { docsFor } from '../legal';
-import { pickTrailer, type Game } from '../data';
+import { events, news, pickTrailer, type Game } from '../data';
 
 interface Props {
   lang: Lang;
@@ -15,6 +17,10 @@ interface Props {
 }
 const { lang, game } = Astro.props;
 const s = t[lang];
+const title = gameName(game, lang);
+const seasonal = events.filter((event) => event.game === game.slug);
+const updates = (game.updates ?? []).flatMap((slug) => news.filter((item) => item.slug === slug && !item.draft));
+const related = news.filter((item) => item.game === game.slug && !item.draft && !updates.includes(item));
 
 interface Video {
   id: string;
@@ -26,7 +32,7 @@ interface Video {
 // Every trailer, each in the page language when available.
 const videos: Video[] = [];
 const main = pickTrailer(game.trailer, lang);
-if (main) videos.push({ ...main, title: `${game.title} — ${s.game.trailer}` });
+if (main) videos.push({ ...main, title: `${title} — ${s.game.trailer}` });
 game.dlc.forEach((d, i) => {
   const v = pickTrailer(d.trailer, lang);
   if (v) videos.push({ ...v, title: `${d.title[lang]} — ${s.game.trailer}`, dlcIndex: i });
@@ -51,8 +57,10 @@ const docs = docsFor(game.slug);
 <Layout
   lang={lang}
   path={`/games/${game.slug}/`}
-  title={game.title}
+  title={`${title} — ${game.genre[lang]}`}
   description={`${game.tagline[lang]} ${game.description[lang]}`}
+  parents={[{ title: s.nav.games, path: '/games/' }]}
+  schema={{ '@type': 'VideoGame', name: title, description: game.description[lang], genre: game.genre[lang], gamePlatform: game.platforms, creator: { '@id': new URL('#developer', Astro.site).href }, sameAs: game.stores.flatMap((store) => store.url ? [store.url] : []) }}
   image={game.cover?.og ?? game.cover?.card}
 >
   <section class="hero">
@@ -61,11 +69,10 @@ const docs = docsFor(game.slug);
     )}
     <div class="backdrop"><Embers /></div>
     <div class="container">
-      <a class="back" href={`${href(lang, '/')}#games`}><Icon name="arrow-left" />{s.game.back}</a>
       <div class="hero-grid">
         <div class="info">
           <span class="badge">{game.genre[lang]}</span>
-          <h1>{game.title}</h1>
+          <h1>{title}</h1>
           <p class="tagline fire-text">{game.tagline[lang]}</p>
           <p class="desc">{game.description[lang]}</p>
           <StoreButtons lang={lang} stores={game.stores} />
@@ -75,35 +82,30 @@ const docs = docsFor(game.slug);
         </div>
         {featured && (
           <div class="media">
-            <YouTube {...videoProps(featured)} />
+            <YouTube lang={lang} {...videoProps(featured)} />
           </div>
         )}
       </div>
     </div>
   </section>
 
-  <section class="section">
+  {game.screenshots && game.screenshots.length > 0 && <section class="section">
     <div class="container">
       <div class="section-title"><h2>{s.game.screenshots}</h2></div>
-      {game.screenshots?.length ? (
-        <ScreenshotSlider
-          shots={game.screenshots.map((sh) => ({
-            src: asset(`/screens/${game.slug}/${lang}/${sh.file}.webp`),
-            caption: sh.caption[lang],
-          }))}
-          labels={s.game.shots}
-        />
-      ) : (
-        <div class="shots">
-          {[1, 2, 3, 4].map(() => (
-            <div class="shot">
-              <span>{s.game.screenshotsSoon}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      <ScreenshotSlider shots={game.screenshots.map((shot) => ({
+        src: asset(`/screens/${game.slug}/${lang}/${shot.file}.webp`),
+        caption: shot.caption[lang],
+      }))} labels={s.game.shots} />
     </div>
-  </section>
+  </section>}
+
+  {(['features', 'modes'] as const).map((field) => {
+    const entries = game[field]?.[lang];
+    return entries?.length ? <section class="section"><div class="container">
+      <h2>{copy[field][lang]}</h2>
+      <ul>{entries.map((entry) => <li>{entry}</li>)}</ul>
+    </div></section> : null;
+  })}
 
   {game.dlc.map((d, i) => {
     const v = dlcVideo(i);
@@ -121,11 +123,11 @@ const docs = docsFor(game.slug);
                   {d.features[lang].map((f) => <li>{f}</li>)}
                 </ul>
               )}
-              {!v && <p class="hint">{s.game.dlcTrailerAbove}</p>}
+              {featured?.dlcIndex === i && <p class="hint">{s.game.dlcTrailerAbove}</p>}
             </div>
             {v && (
               <div class="dlc-media">
-                <YouTube {...videoProps(v)} />
+                <YouTube lang={lang} {...videoProps(v)} />
               </div>
             )}
           </div>
@@ -139,17 +141,28 @@ const docs = docsFor(game.slug);
       <div class="container">
         <div class="section-title"><h2>{s.game.otherVideos}</h2></div>
         <div class="videos">
-          {otherVideos.map((v) => <YouTube {...videoProps(v)} />)}
+          {otherVideos.map((v) => <YouTube lang={lang} {...videoProps(v)} />)}
         </div>
       </div>
     </section>
   )}
 
+  {seasonal.length > 0 && <section class="section"><div class="container">
+    <h2>{copy.events[lang]}</h2>
+    <div class="content-grid">{seasonal.map((event) => <EventCard lang={lang} event={event} />)}</div>
+  </div></section>}
+  {[{ label: copy.updates[lang], items: updates }, { label: copy.related[lang], items: related }].map(({ label, items }) => items.length > 0 && (
+    <section class="section"><div class="container">
+      <h2>{label}</h2>
+      <ul>{items.map((item) => <li>{item.date && <time datetime={item.date}>{s.news.date(item.date)} · </time>}<a href={href(lang, `/news/${item.slug}/`)}>{item.title[lang]}</a></li>)}</ul>
+    </div></section>
+  ))}
   <section class="section final">
     <div class="container final-inner">
-      <h2>{game.title}</h2>
+      <h2>{title}</h2>
       <p class="fire-text tagline">{game.tagline[lang]}</p>
       <StoreButtons lang={lang} stores={game.stores} />
+      <p><EmailLink />{game.press && <> · <a href={href(lang, '/press/')}>{copy.press[lang]}</a></>}</p>
     </div>
   </section>
 </Layout>
@@ -183,26 +196,6 @@ const docs = docsFor(game.slug);
     z-index: 1;
   }
 
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--muted);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 15px;
-    margin-bottom: 36px;
-  }
-
-  .back:hover {
-    color: var(--text);
-  }
-
-  .back :global(svg) {
-    width: 18px;
-    height: 18px;
-  }
-
   .hero-grid {
     display: grid;
     gap: 40px;
@@ -217,20 +210,20 @@ const docs = docsFor(game.slug);
   }
 
   h1 {
-    font-size: clamp(38px, 6.5vw, 68px);
+    font-size: var(--heading-1);
     margin: 16px 0 8px;
   }
 
   .tagline {
     font-family: var(--font-display);
-    font-size: clamp(20px, 3vw, 26px);
+    font-size: var(--heading-3);
     margin-bottom: 18px;
     width: fit-content;
   }
 
   .desc {
     color: var(--muted);
-    font-size: 18px;
+    font-size: var(--text-body);
     max-width: 520px;
     margin-bottom: 28px;
   }
@@ -240,7 +233,7 @@ const docs = docsFor(game.slug);
     flex-wrap: wrap;
     gap: 6px 20px;
     margin-top: 20px;
-    font-size: 14px;
+    font-size: var(--text-caption);
   }
 
   .docs a {
@@ -249,28 +242,6 @@ const docs = docsFor(game.slug);
 
   .docs a:hover {
     color: var(--text);
-  }
-
-  /* Screenshot placeholders */
-  .shots {
-    display: grid;
-    gap: 16px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  }
-
-  .shot {
-    aspect-ratio: 16 / 9;
-    display: grid;
-    place-items: center;
-    padding: 16px;
-    text-align: center;
-    border-radius: var(--radius);
-    color: var(--muted);
-    font-size: 14px;
-    background:
-      repeating-linear-gradient(-45deg, transparent 0 14px, rgb(255 120 0 / 0.04) 14px 16px),
-      var(--surface);
-    border: 1px dashed var(--line);
   }
 
   /* DLC */
@@ -302,19 +273,19 @@ const docs = docsFor(game.slug);
 
   .dlc-info p {
     color: var(--muted);
-    font-size: 18px;
+    font-size: var(--text-body);
   }
 
   .release {
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: var(--heading-3);
     width: fit-content;
     margin-bottom: 8px;
   }
 
   .features {
     color: var(--muted);
-    font-size: 16px;
+    font-size: var(--text-body);
     padding-left: 20px;
     margin: 12px 0 0;
   }
@@ -323,8 +294,8 @@ const docs = docsFor(game.slug);
     margin-top: 6px;
   }
 
-  .hint {
-    font-size: 15px !important;
+  .dlc-info .hint {
+    font-size: var(--text-ui);
   }
 
   .videos {

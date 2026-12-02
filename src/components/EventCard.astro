@@ -1,0 +1,12 @@
+---
+import { type GameEvent } from '../data';
+import { copy } from '../editorial';
+import { asset, href, type Lang } from '../i18n';
+const { lang, event } = Astro.props as { lang: Lang; event: GameEvent };
+---
+<a class="content-card content-body frost event-card" href={href(lang, `/events/${event.slug}/`)}>
+  {event.cover && <img src={asset(event.cover)} alt="" loading="lazy" />}
+  <span class="badge">{copy[event.status][lang]}</span>
+  <h3>{event.title[lang]}</h3>
+  <p>{event.description[lang]}</p>
+</a>

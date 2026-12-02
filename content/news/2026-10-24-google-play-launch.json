@@ -20,5 +20,10 @@
       "On RuStore the update is delayed: Polti's Tricks will arrive there next week. Thanks to everyone who's waiting — I'll post here as soon as the update is live.",
       "Don't want to wait? The expansion is already available on Google Play. Links to both stores are on the game page."
     ]
+  },
+  "category": "updates",
+  "description": {
+    "ru": "Hard Cooking Simulator теперь в Google Play! Игру можно скачать уже сейчас — и сразу с хэллоуинским дополнением «Проделки Полти».",
+    "en": "Hard Cooking Simulator is now on Google Play! You can download it right away — together with the Polti's Tricks Halloween expansion."
   }
 }

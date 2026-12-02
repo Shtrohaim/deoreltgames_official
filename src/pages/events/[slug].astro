@@ -1,0 +1,10 @@
+---
+import View from '../../views/Reveal.astro';
+import { events } from '../../data';
+export function getStaticPaths() {
+  return events.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}
+const { item } = Astro.props;
+---
+
+<View lang="ru" item={item} />

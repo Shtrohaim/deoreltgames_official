@@ -6,6 +6,8 @@ import '@fontsource/manrope/600.css';
 import '@fontsource/manrope/800.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
+import Analytics from '../components/Analytics.astro';
+import { studio } from '../data';
 import Footer from '../components/Footer.astro';
 import { t, href, asset, type Lang } from '../i18n';
 
@@ -17,12 +19,28 @@ interface Props {
   description?: string;
   /** Social preview image, path in /public. */
   image?: string;
+  parents?: { title: string; path: string }[];
+  schema?: Record<string, unknown>;
+  noindex?: boolean;
 }
 
-const { lang, path, title, description, image } = Astro.props;
-const fullTitle = title ? `${title} — DeorelTGames` : 'DeorelTGames — Mobile Games Development';
+const { lang, path, title, description, image, parents, schema, noindex } = Astro.props;
+const fullTitle = title ? `${title} — DeorelTGames` : (lang === 'ru' ? 'DeorelTGames — разработчик игр' : 'DeorelTGames — Game Developer');
 const desc = description ?? t[lang].meta.description;
 const abs = (l: Lang) => new URL(href(l, path), Astro.site).href;
+const canonical = abs(lang);
+const webmasterToken = import.meta.env.YANDEX_WEBMASTER_VERIFICATION;
+const developerId = new URL('#developer', Astro.site).href;
+const crumb = parents && title && [{ title: t[lang].nav.home, path: '/' }, ...parents, { title, path }];
+const graph = [
+  { '@type': 'Person', '@id': developerId, name: studio.name, url: new URL(href(lang, '/about/'), Astro.site).href, sameAs: Object.values(studio.social).flatMap(Object.values) },
+  { '@type': 'WebSite', name: studio.name, url: new URL(href('ru'), Astro.site).href, inLanguage: ['ru', 'en'], publisher: { '@id': developerId } },
+  ...(schema ? [{ ...schema, url: canonical, inLanguage: lang }] : []),
+  ...(crumb ? [{ '@type': 'BreadcrumbList', itemListElement: crumb.map((entry, index) => ({
+    '@type': 'ListItem', name: entry.title, position: index + 1, item: new URL(href(lang, entry.path), Astro.site).href,
+  })) }] : []),
+];
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c');
 ---
 
 <!doctype html>
@@ -34,6 +52,9 @@ const abs = (l: Lang) => new URL(href(l, path), Astro.site).href;
     <meta name="description" content={desc} />
     <meta name="theme-color" content="#0a0706" />
     <meta name="google-site-verification" content="E9WzL_NApg2YFvF5BpawaHH_o3zM5Fu9aDLWHX-VS1c" />
+    {webmasterToken && <meta name="yandex-verification" content={webmasterToken} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="referrer" content="strict-origin" />
     <link rel="canonical" href={abs(lang)} />
     <link rel="alternate" hreflang="ru" href={abs('ru')} />
     <link rel="alternate" hreflang="en" href={abs('en')} />
@@ -45,12 +66,22 @@ const abs = (l: Lang) => new URL(href(l, path), Astro.site).href;
     <meta property="og:description" content={desc} />
     <meta property="og:url" content={abs(lang)} />
     {image && <meta property="og:image" content={new URL(asset(image), Astro.site).href} />}
-    {image && <meta name="twitter:card" content="summary_large_image" />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={desc} />
+    {image && <meta name="twitter:image" content={new URL(asset(image), Astro.site).href} />}
+    <script type="application/ld+json" set:html={jsonLd} />
     <meta property="og:locale" content={lang === 'ru' ? 'ru_RU' : 'en_US'} />
   </head>
   <body>
     <Header lang={lang} path={path} />
-    <main>
+    {path !== '/cookies/' && <Analytics lang={lang} />}
+    <main id="main">
+      {crumb && <nav class="container breadcrumbs" aria-label={lang === 'ru' ? 'Путь к странице' : 'Breadcrumb'}>
+        {crumb.map((entry, index) => index === crumb.length - 1
+          ? <span aria-current="page">{entry.title}</span>
+          : <><a href={href(lang, entry.path)}>{entry.title}</a><span aria-hidden="true">/</span></>)}
+      </nav>}
       <slot />
     </main>
     <Footer lang={lang} />

@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import YouTube from '../components/YouTube.astro';
+import { games, news, pickTrailer, type GameEvent, type SecretProject } from '../data';
+import { copy, gameName } from '../editorial';
+import { href, asset, t, type Lang } from '../i18n';
+const { lang, item } = Astro.props as { lang: Lang; item: GameEvent | SecretProject };
+const event = 'game' in item ? item : undefined;
+const project = 'signal' in item ? item : undefined;
+const game = event && games.find((game) => game.slug === event.game);
+const article = news.find((post) => !post.draft && (event ? post.event === event.slug : post.project === item.slug));
+const video = event?.trailer && pickTrailer(event.trailer, lang);
+const title = item.title[lang];
+---
+<Layout lang={lang} path={event ? `/events/${item.slug}/` : `/games/${item.slug}/`} title={title} description={item.description[lang]} image={event?.cover}
+  parents={game ? [{ title: t[lang].nav.games, path: '/games/' }, { title: gameName(game, lang), path: `/games/${game.slug}/` }] : [{ title: t[lang].nav.games, path: '/games/' }]}>
+  <section class="section"><div class="container">
+    <article class:list={['content-card', 'content-body', event ? 'frost' : 'secret']}>
+      <span class="badge">{event ? copy[event.status][lang] : copy.development[lang]}</span>
+      <h1>{title}</h1>
+      {event?.cover && <img src={asset(event.cover)} alt="" />}
+      {project && <><p>{project.tagline[lang]}</p><div class="signal-art" aria-hidden="true"></div></>}
+      <p>{item.description[lang]}</p>
+      {project && <p>{project.signal[lang]}</p>}
+      {video && <YouTube lang={lang} id={video.id} title={title} playLabel={t[lang].game.play} />}
+      {event?.screenshots?.map((shot) => <img src={asset(shot.src)} alt={shot.caption[lang]} loading="lazy" />)}
+      {article && <p><a href={href(lang, `/news/${article.slug}/`)}>{article.title[lang]}</a></p>}
+    </article>
+  </div></section>
+</Layout>

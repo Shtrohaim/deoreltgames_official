@@ -5,7 +5,7 @@
   "image": "/screens/hard-cooking-simulator/{lang}/01_menu.webp",
   "title": {
     "ru": "«Проделки Полти» и релиз в Google Play — уже на этой неделе",
-    "en": "Polti's Tricks and our Google Play launch — this week"
+    "en": "Polti's Tricks and the Google Play launch — this week"
   },
   "text": {
     "ru": [
@@ -22,5 +22,10 @@
       "The expansion brings a new Halloween mode with a spooky kitchen, 4 new dishes (pumpkin pancake, witch steak, monster cutlet and mandrake tuber), the In the Dark and BOO! challenges, Halloween master pans and a free charm pan. The game is also getting an English translation.",
       "Update the game on RuStore or get it on Google Play as soon as it's out, and try not to burn dinner while a poltergeist laughs behind your back!"
     ]
+  },
+  "category": "announcements",
+  "description": {
+    "ru": "Хэллоуинское дополнение для Hard Cooking Simulator выходит уже на этой неделе — как раз к празднику.",
+    "en": "The Halloween expansion for Hard Cooking Simulator is coming out this week, just in time for the holiday."
   }
 }

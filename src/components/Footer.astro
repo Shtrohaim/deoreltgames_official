@@ -1,9 +1,11 @@
 ---
+import { analyticsMode } from '../analytics-config';
 import Mark from './Mark.astro';
 import Socials from './Socials.astro';
 import EmailLink from './EmailLink.astro';
 import Icon from './Icon.astro';
 import { t, href, type Lang } from '../i18n';
+import { copy, gameName } from '../editorial';
 import { games } from '../data';
 import { docsFor } from '../legal';
 
@@ -22,18 +24,18 @@ const year = new Date().getFullYear();
         <Mark size={48} />
         <span>
           <strong>DeorelTGames</strong>
-          <small>Mobile Games Development</small>
+          <small>{lang === 'ru' ? 'Разработчик игр' : 'Game developer'}</small>
         </span>
       </a>
       <Socials lang={lang} />
     </div>
     <div class="col">
       <h3>{s.nav.games}</h3>
-      {games.map((g) => <a href={href(lang, `/games/${g.slug}/`)}>{g.title}</a>)}
+      {games.map((g) => <a href={href(lang, `/games/${g.slug}/`)}>{gameName(g, lang)}</a>)}
     </div>
-    {games.map((g) => (
+    {games.filter((game) => docsFor(game.slug).length > 0).map((g) => (
       <div class="col">
-        <h3>{g.title}</h3>
+        <h3>{gameName(g, lang)}</h3>
         {docsFor(g.slug).map((doc) => <a href={href(lang, `/games/${g.slug}/${doc}/`)}>{s.legal.links[doc]}</a>)}
       </div>
     ))}
@@ -42,6 +44,9 @@ const year = new Date().getFullYear();
       <EmailLink class="mail">
         <Icon name="mail" />
       </EmailLink>
+      <a href={`${href(lang, '/')}#contacts`}>{s.nav.contacts}</a>
+      {games.some((game) => game.press && game.status !== 'in-development') && <a href={href(lang, '/press/')}>{copy.press[lang]}</a>}
+      {analyticsMode && <a href={href(lang, '/cookies/')}>{lang === 'ru' ? 'Политика cookies' : 'Cookie policy'}</a>}
       <a href={href(lang, '/privacy/')}>{s.legal.sitePrivacy}</a>
       <a href={href(lang, '/legal/')}>{s.footer.docs}</a>
     </div>
@@ -53,19 +58,25 @@ const year = new Date().getFullYear();
   .footer {
     background: var(--bg-2);
     border-top: 1px solid rgb(255 120 0 / 0.16);
-    padding: 56px 0 28px;
-    font-size: 15px;
+    padding: clamp(32px, 5vw, 56px) 0 24px;
+    font-size: var(--text-ui);
   }
 
   .grid {
     display: grid;
-    gap: 36px;
-    grid-template-columns: 1fr;
+    gap: clamp(24px, 3vw, 36px);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   @media (min-width: 720px) {
     .grid {
-      grid-template-columns: 1.4fr repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .grid {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
     }
   }
 
@@ -86,18 +97,18 @@ const year = new Date().getFullYear();
     display: block;
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: 20px;
+    font-size: var(--heading-3);
   }
 
   .brand small {
     color: var(--muted);
-    letter-spacing: 0.18em;
-    font-size: 11px;
+    letter-spacing: 0.08em;
+    font-size: var(--text-caption);
     text-transform: uppercase;
   }
 
   h3 {
-    font-size: 15px;
+    font-size: var(--text-ui);
     text-transform: uppercase;
     letter-spacing: 0.12em;
     color: var(--fire-3);
@@ -138,6 +149,6 @@ const year = new Date().getFullYear();
     padding-top: 22px;
     border-top: 1px solid var(--line);
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--text-caption);
   }
 </style>

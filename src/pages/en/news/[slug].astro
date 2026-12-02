@@ -1,0 +1,10 @@
+---
+import View from '../../../views/Article.astro';
+import { news } from '../../../data';
+export function getStaticPaths() {
+  return news.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}
+const { item } = Astro.props;
+---
+
+<View lang="en" item={item} />

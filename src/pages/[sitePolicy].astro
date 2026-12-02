@@ -1,0 +1,9 @@
+---
+import Cookies from '../views/Cookies.astro';
+import { analyticsMode } from '../analytics-config';
+export function getStaticPaths() {
+  return analyticsMode ? [{ params: { sitePolicy: 'cookies' } }] : [];
+}
+---
+
+<Cookies lang="ru" />

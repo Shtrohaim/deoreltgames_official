@@ -1,0 +1,73 @@
+---
+import GameCover from './GameCover.astro';
+import { games, projects } from '../data';
+import { copy, gameName } from '../editorial';
+import { href, t, type Lang } from '../i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const groups = [
+  { title: copy.released[lang], games: games.filter((game) => game.status !== 'in-development') },
+  { title: copy.development[lang], games: games.filter((game) => game.status === 'in-development'), projects },
+];
+---
+{groups.map((group) => (group.games.length > 0 || group.projects?.length) ? (
+  <section class="section" aria-label={group.title}>
+    <div class="container">
+      <div class="section-title"><h2>{group.title}</h2></div>
+      <div class="catalog-grid">
+        {group.games.map((game) => (
+          <article class="content-card">
+            <a href={href(lang, `/games/${game.slug}/`)}>
+              <GameCover title={gameName(game, lang)} tagline={game.tagline[lang]} image={game.cover?.card} />
+              <div class="content-body">
+                <div class="tags">
+                  <span class="badge">{game.genre[lang]}</span>
+                  {game.platforms?.map((platform) => <span class="badge">{platform}</span>)}
+                  {game.dlc.length > 0 && <span class="badge">{t[lang].games.dlcBadge}</span>}
+                </div>
+                <h3>{gameName(game, lang)}</h3>
+                <p>{game.description[lang]}</p>
+              </div>
+            </a>
+            {game.stores.some((store) => store.url && store.status === 'available') && <div class="store-links">
+              {game.stores.filter((store) => store.url && store.status === 'available').map((store) =>
+                <a data-goal={store.id === 'google-play' ? 'google_play_click' : 'rustore_click'} href={store.url}>{t[lang].stores[store.id]}</a>
+              )}
+            </div>}
+          </article>
+        ))}
+        {group.projects?.map((project) => (
+          <article class="content-card secret">
+            <a href={href(lang, `/games/${project.slug}/`)}>
+              <div class="signal-art" aria-hidden="true"></div>
+              <div class="content-body">
+                <span class="badge">{copy.development[lang]}</span>
+                <h3>{project.title[lang]}</h3>
+                <p>{project.tagline[lang]}</p>
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+) : null)}
+
+
+<style>
+  .catalog-grid {
+    display: grid;
+    gap: clamp(16px, 2.5vw, 24px);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  }
+
+  .catalog-grid > .content-card {
+    display: flex;
+    flex-direction: column;
+    max-width: 420px;
+  }
+
+  .catalog-grid > .content-card > a:first-child {
+    flex: 1;
+  }
+</style>

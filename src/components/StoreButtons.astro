@@ -14,7 +14,7 @@ const s = t[lang].stores;
 <div class="stores">
   {stores.map((store) =>
     store.status === 'available' && store.url ? (
-      <a class="btn btn-fire" href={store.url} target="_blank" rel="noopener">
+      <a class="btn btn-fire" data-goal={store.id === 'google-play' ? 'google_play_click' : 'rustore_click'} href={store.url} target="_blank" rel="noopener">
         <Icon name={store.id} />
         {s[store.id]}
       </a>

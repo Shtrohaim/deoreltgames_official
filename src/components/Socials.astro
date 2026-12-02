@@ -17,7 +17,7 @@ const links = [
 {variant === 'buttons' ? (
   <div class="social-buttons">
     {links.map((l) => (
-      <a class="btn btn-ghost" href={l.url} target="_blank" rel="noopener">
+      <a class="btn btn-ghost" data-goal="social_click" href={l.url} target="_blank" rel="noopener">
         <Icon name={l.id} />
         {l.label}
       </a>
@@ -26,7 +26,7 @@ const links = [
 ) : (
   <div class="social-icons">
     {links.map((l) => (
-      <a href={l.url} target="_blank" rel="noopener" aria-label={l.label} title={l.label}>
+      <a data-goal="social_click" href={l.url} target="_blank" rel="noopener" aria-label={l.label} title={l.label}>
         <Icon name={l.id} />
       </a>
     ))}

@@ -1,0 +1,55 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Catalog from '../components/Catalog.astro';
+import EmailLink from '../components/EmailLink.astro';
+import Socials from '../components/Socials.astro';
+import StoreButtons from '../components/StoreButtons.astro';
+import { games, pickTrailer } from '../data';
+import { copy, gameName } from '../editorial';
+import { t, href, asset, type Lang } from '../i18n';
+const { lang, page } = Astro.props as { lang: Lang; page: 'games' | 'about' | 'press' };
+const s = t[lang];
+const press = games.filter((game) => game.press && game.status !== 'in-development');
+const title = page === 'games' ? s.games.title : page === 'about' ? s.about.title : copy.press[lang];
+const description = page === 'about' ? s.hero.lead : page === 'games'
+  ? (lang === 'ru' ? 'Выпущенные игры и проекты в разработке DeorelTGames.' : 'Released games and projects in development by DeorelTGames.')
+  : (lang === 'ru' ? 'Изображения, скриншоты, трейлеры и ссылки для прессы.' : 'Artwork, screenshots, trailers and links for the press.');
+---
+<Layout lang={lang} path={`/${page}/`} title={title} description={description} schema={page === 'about' ? { '@type': 'ProfilePage', mainEntity: { '@id': new URL('#developer', Astro.site).href } } : undefined}>
+  <section class:list={['section', { 'catalog-heading': page === 'games' }]}><div class="container">
+    <div class="section-title"><h1>{title}</h1></div>
+    {page === 'about' && <>
+      <p>{s.hero.lead}</p>
+      <p>{s.about.text}</p>
+      <p><a href={href(lang, '/games/')}>{s.nav.games}</a></p>
+      <h2>{s.contacts.title}</h2>
+      <p>{s.contacts.lead}</p>
+      <p><EmailLink /></p>
+      <Socials lang={lang} variant="buttons" />
+    </>}
+    {page === 'press' && <>
+      <p><EmailLink /></p>
+      {press.map((game) => {
+        const trailers = [game.trailer, ...game.dlc.map((item) => item.trailer)].map((item) => pickTrailer(item, lang));
+        return <article class="content-card content-body">
+          <h2><a href={href(lang, `/games/${game.slug}/`)}>{gameName(game, lang)}</a></h2>
+          <p>{game.description[lang]}</p>
+          <ul>
+            {game.cover?.card && <li><a href={asset(game.cover.card)}>{lang === 'ru' ? 'Обложка' : 'Cover art'}</a></li>}
+            {game.pressKit && <li><a href={asset(game.pressKit)}>{lang === 'ru' ? 'Пресс-кит' : 'Press kit'}</a></li>}
+            {game.screenshots?.map((shot) => <li><a href={asset(`/screens/${game.slug}/${lang}/${shot.file}.webp`)}>{shot.caption[lang]}</a></li>)}
+            {trailers.map((video, index) => video && <li><a href={`https://www.youtube.com/watch?v=${video.id}`}>{index ? game.dlc[index - 1].title[lang] : gameName(game, lang)} — {s.game.trailer}</a></li>)}
+          </ul>
+          <StoreButtons lang={lang} stores={game.stores} />
+        </article>;
+      })}
+    </>}
+  </div></section>
+  {page === 'games' && <Catalog lang={lang} />}
+</Layout>
+
+
+<style>
+  .catalog-heading { padding-bottom: 0; }
+  .catalog-heading .section-title { margin-bottom: 0; }
+</style>

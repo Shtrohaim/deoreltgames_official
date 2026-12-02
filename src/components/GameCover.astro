@@ -57,7 +57,7 @@ const { title, tagline, image } = Astro.props;
   .title {
     position: relative;
     font-family: var(--font-display);
-    font-size: clamp(24px, 4vw, 34px);
+    font-size: var(--heading-3);
     line-height: 1.05;
     max-width: 80%;
   }
@@ -65,7 +65,7 @@ const { title, tagline, image } = Astro.props;
   .tagline {
     position: relative;
     font-weight: 800;
-    font-size: 13px;
+    font-size: var(--text-caption);
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--fire-3);

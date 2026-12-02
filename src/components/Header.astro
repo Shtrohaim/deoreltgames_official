@@ -18,13 +18,12 @@ const home = href(lang, '/');
       <Mark size={40} />
       <span class="name">Deorel<span class="fire-text">T</span>Games</span>
     </a>
-    <nav class="nav" aria-label="Main">
-      <a href={`${home}#games`}>{s.nav.games}</a>
-      <a href={href(lang, '/news/')}>{s.nav.news}</a>
-      <a href={`${home}#about`}>{s.nav.about}</a>
-      <a href={`${home}#contacts`}>{s.nav.contacts}</a>
+    <nav class="nav" aria-label={lang === 'ru' ? 'Основное меню' : 'Main navigation'}>
+      {([['/', s.nav.home], ['/games/', s.nav.games], ['/news/', s.nav.news], ['/about/', s.nav.about]] as const).map(([url, label]) => (
+        <a href={href(lang, url)} aria-current={path === url ? 'page' : undefined}>{label}</a>
+      ))}
     </nav>
-    <a class="lang" href={href(other, path)} hreflang={other} lang={other} title={s.langSwitchLabel}>
+    <a class="lang" data-goal="language_switch" href={href(other, path)} hreflang={other} lang={other} title={s.langSwitchLabel}>
       {s.langSwitch}
     </a>
   </div>
@@ -59,19 +58,20 @@ const home = href(lang, '/');
 
   .name {
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: var(--heading-3);
     letter-spacing: 0.02em;
   }
 
   .nav {
     display: flex;
     gap: 4px;
+    flex-wrap: wrap;
   }
 
   .nav a {
     text-decoration: none;
     font-weight: 600;
-    font-size: 15px;
+    font-size: var(--text-ui);
     color: var(--muted);
     padding: 8px 12px;
     border-radius: 8px;
@@ -85,7 +85,7 @@ const home = href(lang, '/');
 
   .lang {
     font-family: var(--font-display);
-    font-size: 14px;
+    font-size: var(--text-caption);
     text-decoration: none;
     padding: 7px 12px;
     border-radius: 8px;
@@ -104,15 +104,16 @@ const home = href(lang, '/');
       gap: 8px 12px;
     }
     .name {
-      font-size: 17px;
+      font-size: var(--text-body);
     }
     .nav {
       order: 3;
       width: 100%;
-      margin: 0 -12px;
+      margin: 0;
     }
     .nav a {
-      font-size: 14px;
+      font-size: var(--text-caption);
+      padding-inline: 5px;
     }
   }
 </style>

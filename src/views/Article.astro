@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { categories, games, events, projects, type NewsItem } from '../data';
+import { copy, gameName } from '../editorial';
+import { t, href, asset, type Lang } from '../i18n';
+const { lang, item } = Astro.props as { lang: Lang; item: NewsItem };
+const s = t[lang];
+const title = item.title[lang];
+const image = item.image?.replace('{lang}', lang);
+const game = games.find((game) => game.slug === item.game);
+const event = events.find((event) => event.slug === item.event);
+const project = projects.find((project) => project.slug === item.project);
+---
+<Layout lang={lang} path={`/news/${item.slug}/`} title={`${title} — ${s.news.title}`} description={item.description[lang]} image={image}
+  parents={[{ title: s.news.title, path: '/news/' }]} noindex={item.draft || !item.date}
+  schema={item.date && !item.draft ? { '@type': item.category === 'diaries' ? 'BlogPosting' : 'NewsArticle', headline: title, datePublished: item.date, author: { '@id': new URL('#developer', Astro.site).href }, image: image && new URL(asset(image), Astro.site).href } : undefined}>
+  <article class="section"><div class="container">
+    <p><span class="badge">{item.draft || !item.date ? copy.draft[lang] : categories[item.category][lang]}</span>
+      {item.date && <time datetime={item.date}>{s.news.date(item.date)}</time>}
+    </p>
+    <h1>{title}</h1>
+    {image && <img src={asset(image)} alt="" width="1280" height="720" style="height:auto" />}
+    {item.text[lang].map((paragraph) => <p>{paragraph}</p>)}
+    <ul>
+      {game && <li><a href={href(lang, `/games/${game.slug}/`)}>{gameName(game, lang)}</a></li>}
+      {event && <li><a href={href(lang, `/events/${event.slug}/`)}>{event.title[lang]}</a></li>}
+      {project && <li><a href={href(lang, `/games/${project.slug}/`)}>{project.title[lang]}</a></li>}
+    </ul>
+  </div></article>
+</Layout>

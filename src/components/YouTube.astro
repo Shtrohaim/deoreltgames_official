@@ -2,18 +2,19 @@
 // Click-to-load player: nothing loads from YouTube until the visitor presses play.
 // Thumbnails are saved to public/video/ by scripts/fetch-thumbs.mjs.
 import Icon from './Icon.astro';
-import { asset } from '../i18n';
+import { asset, type Lang } from '../i18n';
 
 interface Props {
   id: string;
   title: string;
   playLabel: string;
+  lang: Lang;
   /** Shown as a tag when the video is not in the page language. */
   note?: string;
   /** Ask YouTube to show subtitles in this language. */
   captions?: string;
 }
-const { id, title, playLabel, note, captions } = Astro.props;
+const { id, title, playLabel, note, captions, lang } = Astro.props;
 const params = new URLSearchParams({ autoplay: '1', rel: '0' });
 if (captions) {
   params.set('cc_load_policy', '1');
@@ -24,11 +25,20 @@ const src = `https://www.youtube-nocookie.com/embed/${id}?${params}`;
 
 <figure class="yt">
   <div class="frame" data-src={src} data-title={title}>
-    <button type="button" aria-label={`${playLabel}: ${title}`}>
+    <button type="button" data-video-preview aria-expanded="false" aria-label={`${playLabel}: ${title}`}>
       <img src={asset(`/video/${id}.jpg`)} alt="" loading="lazy" width="480" height="360" />
       <span class="play"><Icon name="play" /></span>
     </button>
   </div>
+  <div class="video-permission" hidden>
+    <p>{lang === 'ru'
+      ? 'При загрузке видео данные могут передаваться сервису YouTube, который может использовать cookies и другие технологии хранения данных. Подробнее — в'
+      : 'Loading this video may transmit data to YouTube, which may use cookies and other storage technologies. For more information, see'}{' '}
+      <a href="https://policies.google.com/privacy">{lang === 'ru' ? 'политике конфиденциальности Google' : "Google's Privacy Policy"}</a>.
+    </p>
+    <button type="button" class="btn btn-ghost" data-video-allow>{lang === 'ru' ? 'Разрешить и воспроизвести' : 'Allow and play'}</button>
+  </div>
+  <button type="button" class="btn btn-ghost video-stop" data-video-stop hidden>{lang === 'ru' ? 'Отключить проигрыватель YouTube' : 'Disable YouTube player'}</button>
   <figcaption>
     <span>{title}</span>
     {note && <span class="badge">{note}</span>}
@@ -36,14 +46,41 @@ const src = `https://www.youtube-nocookie.com/embed/${id}?${params}`;
 </figure>
 
 <script>
-  document.querySelectorAll<HTMLElement>('.yt .frame').forEach((frame) => {
-    frame.querySelector('button')?.addEventListener('click', () => {
-      const iframe = document.createElement('iframe');
+  document.querySelectorAll<HTMLElement>('.yt').forEach((player) => {
+    const frame = player.querySelector<HTMLElement>('.frame');
+    const preview = player.querySelector<HTMLButtonElement>('[data-video-preview]');
+    const permission = player.querySelector<HTMLElement>('.video-permission');
+    const allow = player.querySelector<HTMLButtonElement>('[data-video-allow]');
+    const stop = player.querySelector<HTMLButtonElement>('[data-video-stop]');
+    if (!frame?.dataset.src || !preview || !permission || !allow || !stop) return;
+
+    preview.addEventListener('click', () => {
+      permission.hidden = false;
+      preview.setAttribute('aria-expanded', 'true');
+      allow.focus();
+    });
+    let iframe: HTMLIFrameElement | undefined;
+    allow.addEventListener('click', () => {
+      if (iframe) return;
+      iframe = document.createElement('iframe');
       iframe.src = frame.dataset.src!;
       iframe.title = frame.dataset.title ?? 'YouTube';
-      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.referrerPolicy = 'strict-origin';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
       iframe.allowFullscreen = true;
-      frame.replaceChildren(iframe);
+      preview.hidden = true;
+      permission.hidden = true;
+      stop.hidden = false;
+      frame.append(iframe);
+      stop.focus();
+    });
+    stop.addEventListener('click', () => {
+      iframe?.remove();
+      iframe = undefined;
+      preview.hidden = false;
+      preview.setAttribute('aria-expanded', 'false');
+      stop.hidden = true;
+      preview.focus();
     });
   });
 </script>
@@ -52,6 +89,8 @@ const src = `https://www.youtube-nocookie.com/embed/${id}?${params}`;
   .yt {
     margin: 0;
   }
+
+  .video-permission, .video-stop { margin-top: 12px; }
 
   .frame {
     position: relative;
@@ -130,6 +169,6 @@ const src = `https://www.youtube-nocookie.com/embed/${id}?${params}`;
     gap: 10px;
     margin-top: 12px;
     color: var(--muted);
-    font-size: 15px;
+    font-size: var(--text-ui);
   }
 </style>

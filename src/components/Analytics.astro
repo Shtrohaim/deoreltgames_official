@@ -1,0 +1,66 @@
+---
+import { href, type Lang } from '../i18n';
+import { analyticsMode, metrika } from '../analytics-config';
+
+const { lang, inline = false } = Astro.props as { lang: Lang; inline?: boolean };
+const ru = lang === 'ru';
+---
+{analyticsMode && <section id="analytics-choice" class:list={['container', { inline }]} data-inline={inline ? 'true' : undefined} data-counter={metrika.id}
+  data-mode={analyticsMode} data-version={metrika.consentVersion} data-days={metrika.consentDays}
+  hidden aria-labelledby="analytics-title">
+  <div class="notice">
+    <h2 id="analytics-title" tabindex="-1">{inline ? (ru ? 'Ваш выбор' : 'Your choice') : (ru ? 'Использование cookies' : 'Use of cookies')}</h2>
+    <p>{ru
+      ? 'Сайт использует необходимые технологии хранения для сохранения настроек. С вашего согласия Яндекс Метрика используется для анализа посещаемости и улучшения сайта. Вы можете принять или отклонить необязательную аналитику.'
+      : 'This website uses essential storage technologies to remember your preferences. With your consent, Yandex Metrica is used to analyse website traffic and improve the website. You can accept or decline optional analytics.'}</p>
+    <p class="policy-links">
+      <a href={href(lang, '/privacy/')}>{ru ? 'Политика конфиденциальности' : 'Privacy Policy'}</a>
+      {!inline && <a href={href(lang, '/cookies/')}>{ru ? 'Политика cookies' : 'Cookie Policy'}</a>}
+    </p>
+    {inline && <p role="status" data-choice-status>
+      <span data-current-choice="unset">{ru ? 'Выбор ещё не сделан.' : 'No preference set yet.'}</span>
+      <span data-current-choice="accepted" hidden>{ru ? 'Аналитика разрешена.' : 'Analytics allowed.'}</span>
+      <span data-current-choice="rejected" hidden>{ru ? 'Аналитика отклонена.' : 'Analytics declined.'}</span>
+    </p>}
+    <div class="choices">
+      <button class="btn btn-ghost" type="button" value="accepted">{ru ? 'Принять аналитику' : 'Accept analytics'}</button>
+      <button class="btn btn-ghost" type="button" value="rejected">{ru ? 'Отклонить аналитику' : 'Decline analytics'}</button>
+    </div>
+  </div>
+</section>}
+
+<script>
+  import { initAnalytics } from '../analytics';
+  const panel = document.querySelector<HTMLElement>('#analytics-choice');
+  if (panel) initAnalytics(panel);
+</script>
+
+<style>
+  #analytics-choice {
+    position: fixed;
+    z-index: 60;
+    inset: auto 16px 16px auto;
+    width: min(460px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    padding: 0;
+  }
+  #analytics-choice.inline {
+    position: static;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    margin-block: 0 24px;
+  }
+
+  .notice {
+    padding: clamp(16px, 3vw, 24px);
+    background: var(--surface);
+    border: 1px solid var(--fire-3);
+    border-radius: var(--radius);
+  }
+  h2 { font-size: var(--heading-3); scroll-margin-top: 8rem; }
+  .policy-links, .choices { display: flex; flex-wrap: wrap; gap: 12px; }
+  .choices button { flex: 1 1 10rem; }
+  .choices button:focus-visible { clip-path: none; }
+</style>

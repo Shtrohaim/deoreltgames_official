@@ -11,7 +11,7 @@ const { lang } = Astro.props;
 const s = t[lang];
 ---
 
-<Layout lang={lang} path="/legal/" title={s.legal.title}>
+<Layout lang={lang} path="/legal/" title={s.legal.title} description={s.legal.lead}>
   <section class="section">
     <div class="container narrow">
       <div class="section-title"><h1>{s.legal.title}</h1></div>
@@ -22,7 +22,7 @@ const s = t[lang];
           <li><a href={href(lang, '/privacy/')}>{s.legal.sitePrivacy} →</a></li>
         </ul>
       </div>
-      {games.map((g) => (
+      {games.filter((game) => docsFor(game.slug).length > 0).map((g) => (
         <div class="group">
           <h2>{g.title}</h2>
           <ul>
@@ -44,7 +44,7 @@ const s = t[lang];
   }
 
   h1 {
-    font-size: clamp(32px, 5vw, 46px);
+    font-size: var(--heading-1);
     margin: 0;
   }
 
@@ -62,7 +62,7 @@ const s = t[lang];
   }
 
   h2 {
-    font-size: 22px;
+    font-size: var(--heading-3);
     margin-bottom: 14px;
   }
 

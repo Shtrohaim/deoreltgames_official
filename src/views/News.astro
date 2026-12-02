@@ -1,7 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { t, href, asset, type Lang } from '../i18n';
-import { news, games } from '../data';
+import { news, games, categories } from '../data';
+
+import { copy } from '../editorial';
 
 interface Props {
   lang: Lang;
@@ -16,17 +18,26 @@ const gameTitle = (slug?: string) => games.find((g) => g.slug === slug)?.title;
     <div class="container narrow">
       <div class="section-title"><h1>{s.news.title}</h1></div>
       <p class="lead">{s.news.lead}</p>
+      <div id="news-filter" hidden>
+        <label for="news-category">{lang === 'ru' ? 'Категория' : 'Category'}</label>
+        <select id="news-category">
+          <option value="">{copy.all[lang]}</option>
+          {Object.entries(categories).map(([key, name]) => <option value={key}>{name[lang]}</option>)}
+        </select>
+        <p id="news-empty" role="status" hidden>{copy.empty[lang]}</p>
+      </div>
       {news.map((n) => (
-        <article class="post" id={n.slug}>
+        <article class="post" id={n.slug} data-news-category={n.category}>
           {n.image && (
             <img src={asset(n.image.replace('{lang}', lang))} alt="" width="1280" height="720" loading="lazy" />
           )}
           <div class="body">
             <div class="meta">
-              <time datetime={n.date}>{s.news.date(n.date)}</time>
+              {n.date && <time datetime={n.date}>{s.news.date(n.date)}</time>}
+              <span class="badge">{n.draft || !n.date ? copy.draft[lang] : categories[n.category][lang]}</span>
               {gameTitle(n.game) && <span class="badge">{gameTitle(n.game)}</span>}
             </div>
-            <h2>{n.title[lang]}</h2>
+            <h2><a href={href(lang, `/news/${n.slug}/`)}>{n.title[lang]}</a></h2>
             {n.text[lang].map((p) => <p>{p}</p>)}
             {n.game && (
               <a class="btn btn-fire" href={href(lang, `/games/${n.game}/`)}>{s.news.toGame} →</a>
@@ -38,14 +49,31 @@ const gameTitle = (slug?: string) => games.find((g) => g.slug === slug)?.title;
   </section>
 </Layout>
 
+<script>
+  const controls = document.querySelector<HTMLElement>('#news-filter');
+  const filter = document.querySelector<HTMLSelectElement>('#news-category');
+  const empty = document.querySelector<HTMLElement>('#news-empty');
+  const posts = [...document.querySelectorAll<HTMLElement>('[data-news-category]')];
+  if (controls && filter && empty) {
+    controls.hidden = false;
+    filter.addEventListener('change', () => {
+      for (const post of posts) post.hidden = Boolean(filter.value && post.dataset.newsCategory !== filter.value);
+      empty.hidden = posts.some((post) => !post.hidden);
+    });
+  }
+</script>
+
 <style>
+  #news-filter { margin-bottom: 24px; }
+  select { font: inherit; color: var(--text); background: var(--surface); padding: 8px; max-width: 100%; }
+
   .narrow {
     max-width: 820px;
   }
 
   .lead {
     color: var(--muted);
-    font-size: 18px;
+    font-size: var(--text-lead);
     margin-bottom: 32px;
   }
 
@@ -73,7 +101,7 @@ const gameTitle = (slug?: string) => games.find((g) => g.slug === slug)?.title;
     align-items: center;
     gap: 8px 14px;
     color: var(--muted);
-    font-size: 14px;
+    font-size: var(--text-caption);
   }
 
   h2 {
@@ -82,7 +110,7 @@ const gameTitle = (slug?: string) => games.find((g) => g.slug === slug)?.title;
 
   p {
     color: var(--muted);
-    font-size: 17px;
+    font-size: var(--text-body);
   }
 
   .btn {

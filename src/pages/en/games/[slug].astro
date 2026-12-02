@@ -1,12 +1,15 @@
 ---
+import Reveal from "../../../views/Reveal.astro";
 import Game from '../../../views/Game.astro';
-import { games, type Game as GameData } from '../../../data';
+import { games, projects, type Game as GameData, type SecretProject } from '../../../data';
 
 export function getStaticPaths() {
-  return games.map((game) => ({ params: { slug: game.slug }, props: { game } }));
+  return [...games.map((game) => ({ params: { slug: game.slug }, props: { game } })),
+    ...projects.map((project) => ({ params: { slug: project.slug }, props: { project } }))];
 }
 
-const { game } = Astro.props as { game: GameData };
+const { game, project } = Astro.props as { game?: GameData; project?: SecretProject };
 ---
 
-<Game lang="en" game={game} />
+{game && <Game lang="en" game={game} />}
+{project && <Reveal lang="en" item={project} />}

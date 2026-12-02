@@ -11,8 +11,8 @@
     "en": "Try not to burn it!"
   },
   "description": {
-    "ru": "Сковородка, огонь и секунды до катастрофы. Готовь блюда, следи за жаром и не дай ужину превратиться в угли.",
-    "en": "A pan, a fire and seconds to disaster. Cook dishes, watch the heat and don't let dinner turn to charcoal."
+    "ru": "Hard Cooking Simulator — кулинарный симулятор, в котором нужно переворачивать блюда на сковородке, следить за жаром и вовремя подавать готовую еду.",
+    "en": "Hard Cooking Simulator is a cooking simulator about flipping food in a pan, watching the heat, and serving dishes before they burn."
   },
   "trailer": {
     "ru": "TdFDSprMFrg",
@@ -130,9 +130,39 @@
         ]
       },
       "release": {
-        "ru": "Уже в Google Play · в RuStore — на следующей неделе",
-        "en": "Out now on Google Play · on RuStore next week"
+        "ru": "Доступно в Google Play",
+        "en": "Available on Google Play"
       }
     }
-  ]
+  ],
+  "status": "released",
+  "platforms": [
+    "Android"
+  ],
+  "updates": [
+    "google-play-launch"
+  ],
+  "press": true,
+  "features": {
+    "ru": [
+      "Подбрасывание и переворачивание блюд на сковородке.",
+      "17 сковородок с особыми свойствами.",
+      "Испытания и оценка результата звёздами."
+    ],
+    "en": [
+      "Toss and flip dishes in a pan.",
+      "17 pans with special abilities.",
+      "Challenges and star ratings."
+    ]
+  },
+  "modes": {
+    "ru": [
+      "Классический режим.",
+      "Хэллоуинский режим в дополнении «Проделки Полти»."
+    ],
+    "en": [
+      "Classic mode.",
+      "Halloween mode in the Polti’s Tricks expansion."
+    ]
+  }
 }

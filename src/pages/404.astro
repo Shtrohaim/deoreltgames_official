@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import { href } from '../i18n';
 ---
 
-<Layout lang="ru" path="/" title="404">
+<Layout lang="ru" path="/" title="404" description="Страница сайта DeorelTGames не найдена. Page not found." noindex>
   <section class="nf">
     <div class="container">
       <h1 class="fire-text">404</h1>
@@ -20,14 +20,14 @@ import { href } from '../i18n';
     text-align: center;
   }
   h1 {
-    font-size: clamp(96px, 22vw, 200px);
+    font-size: clamp(3rem, 2rem + 11vw, 8rem);
     margin: 0;
     width: fit-content;
     margin-inline: auto;
   }
   p {
     color: var(--muted);
-    font-size: 20px;
+    font-size: var(--text-lead);
     margin-bottom: 28px;
   }
 </style>

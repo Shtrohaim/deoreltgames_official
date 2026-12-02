@@ -17,13 +17,13 @@ export function asset(path: string): string {
 export const t = {
   ru: {
     meta: {
-      description: 'DeorelTGames — инди-разработчик мобильных игр. Hard Cooking Simulator и другие проекты.',
+      description: 'Официальный сайт разработчика игр DeorelTGames. Hard Cooking Simulator, проекты и новости.',
     },
-    nav: { games: 'Игры', news: 'Новости', about: 'Обо мне', contacts: 'Контакты' },
+    nav: { home: 'Главная', games: 'Игры', news: 'Новости', about: 'Обо мне', contacts: 'Контакты' },
     langSwitch: 'EN',
     langSwitchLabel: 'English version',
     hero: {
-      lead: 'Делаю яркие мобильные игры, в которые хочется вернуться.',
+      lead: 'Я разработчик игр и работаю под псевдонимом DeorelTGames.',
       ctaGames: 'Мои игры',
     },
     games: {
@@ -33,12 +33,7 @@ export const t = {
     },
     about: {
       title: 'Обо мне',
-      text: 'DeorelTGames — независимый разработчик мобильных игр для Android. Всё делаю сам: придумываю, программирую и выпускаю свои проекты, а новости, трейлеры и закулисье публикую на YouTube и в TikTok.',
-      points: [
-        { title: 'Один разработчик', text: 'Каждую игру от идеи до релиза делаю сам.' },
-        { title: 'RuStore и Google Play', text: 'Выпускаю игры в официальных магазинах приложений.' },
-        { title: 'Открыто о разработке', text: 'Трейлеры и ролики о разработке — на моих каналах.' },
-      ],
+      text: 'Моя игра Hard Cooking Simulator вышла в Google Play вместе с дополнением «Проделки Полти». Трейлерами и роликами о разработке я делюсь на YouTube и в TikTok.',
     },
     contacts: {
       title: 'Контакты',
@@ -93,13 +88,13 @@ export const t = {
   },
   en: {
     meta: {
-      description: 'DeorelTGames is a solo indie mobile game developer. Hard Cooking Simulator and more.',
+      description: 'The official site of game developer DeorelTGames. Explore Hard Cooking Simulator, projects and news.',
     },
-    nav: { games: 'Games', news: 'News', about: 'About', contacts: 'Contact' },
+    nav: { home: 'Home', games: 'Games', news: 'News', about: 'About', contacts: 'Contact' },
     langSwitch: 'RU',
     langSwitchLabel: 'Русская версия',
     hero: {
-      lead: 'I make bold mobile games you want to come back to.',
+      lead: 'I’m a game developer working under the alias DeorelTGames.',
       ctaGames: 'My games',
     },
     games: {
@@ -109,12 +104,7 @@ export const t = {
     },
     about: {
       title: 'About me',
-      text: 'DeorelTGames is an independent solo developer making mobile games for Android. I design, code and ship every project myself, and share news, trailers and behind-the-scenes on YouTube and TikTok.',
-      points: [
-        { title: 'One developer', text: 'Every game, from idea to release, made by one person.' },
-        { title: 'RuStore & Google Play', text: 'My games are released in official app stores.' },
-        { title: 'Open development', text: 'Trailers and dev videos on my channels.' },
-      ],
+      text: 'My game Hard Cooking Simulator launched on Google Play with the Polti’s Tricks expansion. I share trailers and videos about development on YouTube and TikTok.',
     },
     contacts: {
       title: 'Contact',
