@@ -50,7 +50,10 @@ function analyticsPage() {
   if (!canonical) return;
   const page = new URL(new URL(canonical.href).pathname, location.origin);
   if (page.pathname !== location.pathname) return;
-  for (const [key, value] of new URLSearchParams(location.search)) {
+  const query = new URLSearchParams(location.search);
+  for (const [key, value] of query) {
+    // The SDK reads its debug switch from the address bar. Keep it out of the hit URL.
+    if (key === '_ym_debug' && (value === '1' || value === '2') && query.getAll(key).length === 1) continue;
     const allowed = campaigns[key as keyof typeof campaigns];
     if (!allowed?.includes(value) || page.searchParams.has(key)) return;
     page.searchParams.set(key, value);
@@ -121,7 +124,7 @@ export function initAnalytics(panel: HTMLElement) {
     const options = {
       ssr: true, defer: true, clickmap: false, webvisor: false, accurateTrackBounce: true,
       trackLinks: false, trackHash: false, ecommerce: false, disableYtm: true,
-      sendTitle: false, triggerEvent: true,
+      sendTitle: false,
     };
     if (mock) {
       browser.ym = (...commands) => window.dispatchEvent(new CustomEvent('metrika:mock', { detail: commands }));
@@ -133,17 +136,18 @@ export function initAnalytics(panel: HTMLElement) {
     const initialized = () => {
       if (ready || !active || consent()?.choice !== 'accepted') return;
       ready = true;
-      browser.ym?.(counter, 'hit', page, { referer: source });
       if (languageChanged) reachGoal('language_switch');
     };
-    document.addEventListener(`yacounter${counter}inited`, initialized, { once: true });
     browser.ym(counter, 'init', options);
+    // Keep the manual page view immediately after init in the SDK command queue.
+    browser.ym(counter, 'hit', page, { referer: source });
     if (mock) {
       initialized();
     } else {
       script = document.createElement('script');
       script.async = true;
       script.referrerPolicy = 'no-referrer';
+      script.addEventListener('load', initialized, { once: true });
       script.src = `https://mc.yandex.ru/metrika/tag.js?id=${counter}`;
       document.head.append(script);
     }
