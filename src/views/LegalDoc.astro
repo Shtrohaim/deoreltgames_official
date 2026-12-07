@@ -4,7 +4,7 @@ import { sitePolicy } from '../analytics-config';
 import Icon from '../components/Icon.astro';
 import { t, href, type Lang } from '../i18n';
 import type { Game } from '../data';
-import { getDoc, getArchivedDoc, archivedVersions, type DocId } from '../legal';
+import { getDoc, getArchivedDoc, archivedVersions, effectiveDateFor, type DocId } from '../legal';
 
 interface Props {
   lang: Lang;
@@ -30,6 +30,13 @@ const formatDate = (iso: string) =>
     timeZone: 'UTC',
   });
 const html = (!game ? sitePolicy('privacy', lang) : undefined) ?? legal.html;
+const terms = game && doc === 'terms' && !version;
+const termsHeading = terms ? (lang === 'ru' ? `${title} ${game.title}` : `${game.title} — ${title}`) : undefined;
+const termsTitle = terms ? (lang === 'ru' ? `${title} ${game.title}` : `${game.title} ${title}`) : undefined;
+const termsDescription = terms && (lang === 'ru'
+  ? `Условия использования ${game.title}: лицензия, реклама, игровой прогресс, виртуальный контент и права пользователей.`
+  : `Terms of Service for ${game.title}, covering licensing, advertising, game progress, virtual content, and user rights.`);
+const effectiveDate = !version ? effectiveDateFor(slug, doc) : undefined;
 const archive = archivedVersions(slug, doc);
 const archivedInfo = version ? archive.find((v) => v.version === version) : undefined;
 const back = game
@@ -38,13 +45,15 @@ const back = game
 ---
 
 <Layout lang={lang} path={path} title={`${game ? `${title} — ${game.title}` : title}${version ? ` · ${s.legal.version(version)}` : ''}`}
-  description={`${title} · ${game?.title ?? 'deoreltgames.ru'}${version ? ` · ${s.legal.version(version)}` : ''}`}>
+  documentTitle={termsTitle && `${termsTitle} | DeorelTGames`}
+  description={termsDescription || `${title} · ${game?.title ?? 'deoreltgames.ru'}${version ? ` · ${s.legal.version(version)}` : ''}`}>
   <article class="legal">
     <div class="container">
       <a class="back" href={back.href}><Icon name="arrow-left" />{back.label}</a>
       <header>
         <span class="badge">{game?.title ?? 'DeorelTGames'}</span>
-        <h1>{title}</h1>
+        <h1>{termsHeading ?? title}</h1>
+        {effectiveDate && <p class="note"><strong>{s.legal.effectiveDate}:</strong> <time datetime={effectiveDate}>{formatDate(effectiveDate)}</time></p>}
         {archivedInfo && (
           <p class="archived">
             {s.legal.inEffectUntil(archivedInfo.version, formatDate(archivedInfo.until))}.{' '}

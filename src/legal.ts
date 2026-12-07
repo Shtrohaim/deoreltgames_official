@@ -1,7 +1,7 @@
 import type { Lang } from './i18n';
 
-export type DocId = 'privacy' | 'consent' | 'delete-data';
-export const docIds: DocId[] = ['privacy', 'consent', 'delete-data'];
+export const docIds = ['terms', 'privacy', 'consent', 'delete-data'] as const;
+export type DocId = (typeof docIds)[number];
 
 // content/legal/<game-slug>/<doc>.<lang>.html — current text of the document, without the title.
 // content/legal/<game-slug>/<doc>.v<N>.<lang>.html — an earlier version, kept for people who agreed to it.
@@ -15,6 +15,21 @@ const manifests = import.meta.glob<Record<string, { version: number; until: stri
   '/content/legal/*/versions.json',
   { import: 'default', eager: true },
 );
+
+const effectiveDates = import.meta.glob<Partial<Record<DocId, string | null>>>(
+  '/content/legal/*/effective-dates.json',
+  { import: 'default', eager: true },
+);
+
+export function effectiveDateFor(slug: string, doc: DocId): string | undefined {
+  const value = effectiveDates[`/content/legal/${slug}/effective-dates.json`]?.[doc];
+  if (value == null) return;
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+    throw new Error(`Invalid legal effective date for ${slug}/${doc}: expected YYYY-MM-DD`);
+  }
+  return value;
+}
 
 export interface LegalDoc {
   slug: string;

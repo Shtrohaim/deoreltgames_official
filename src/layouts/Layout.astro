@@ -16,6 +16,7 @@ interface Props {
   /** Path without base and language prefix, e.g. "/" or "/games/x/". */
   path: string;
   title?: string;
+  documentTitle?: string;
   description?: string;
   /** Social preview image, path in /public. */
   image?: string;
@@ -24,8 +25,8 @@ interface Props {
   noindex?: boolean;
 }
 
-const { lang, path, title, description, image, parents, schema, noindex } = Astro.props;
-const fullTitle = title ? `${title} — DeorelTGames` : (lang === 'ru' ? 'DeorelTGames — разработчик игр' : 'DeorelTGames — Game Developer');
+const { lang, path, title, documentTitle, description, image, parents, schema, noindex } = Astro.props;
+const fullTitle = documentTitle ?? (title ? `${title} — DeorelTGames` : (lang === 'ru' ? 'DeorelTGames — разработчик игр' : 'DeorelTGames — Game Developer'));
 const desc = description ?? t[lang].meta.description;
 const abs = (l: Lang) => new URL(href(l, path), Astro.site).href;
 const canonical = abs(lang);
